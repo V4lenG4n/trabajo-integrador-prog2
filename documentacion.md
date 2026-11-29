@@ -60,7 +60,7 @@ También se verificó con:
 javac -Xlint:all -d bin src/concesionaria/*.java src/concesionaria/*/*.java
 ```
 
-No hay archivos `.bat` ni `.sh`. No se ejecutaron comandos de Git: cada integrante realiza su propio commit.
+No hay archivos `.bat` ni `.sh`. Cada integrante realizó sus propios commits y subió los cambios a GitHub.
 
 ## 3. Arquitectura y flujo de datos
 
@@ -352,7 +352,7 @@ La comprobación de cambios siempre fue: compilar, probar alta → listar → sa
 
 ## 12. Material de estudio relacionado
 
-El material de apoyo quedó fuera de esta carpeta, en `/home/valentino/Desktop/tpi.prog/estudio/`:
+El material de apoyo quedó fuera del repositorio, en una carpeta `estudio/` local:
 
 - 14 archivos numerados, uno por requerimiento;
 - `resumen-arquitectura.md`;
