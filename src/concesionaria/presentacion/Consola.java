@@ -217,7 +217,7 @@ public class Consola {
     }
 
     /**
-     * Pide el VIN: 7 caracteres alfanumericos, que no este repetido
+     * Pide el VIN: 17 caracteres alfanumericos, que no este repetido
      *
      * @return el VIN validado, en mayusculas
      */
