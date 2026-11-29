@@ -2,6 +2,7 @@ package concesionaria.negocio;
 
 import concesionaria.excepciones.DatosInvalidosException;
 import concesionaria.modelo.EstadoVehiculo;
+import java.time.Year;
 
 /**
  * Reglas de validacion de la concesionaria
@@ -10,7 +11,7 @@ import concesionaria.modelo.EstadoVehiculo;
 public class Validador {
 
     private static final int ANIO_MINIMO = 1886;
-    private static final int ANIO_MAXIMO = 2026;
+    private static final int ANIO_MAXIMO = Year.now().getValue() + 1;
 
     /**
      * Fijate que el texto no este vacio
@@ -30,22 +31,23 @@ public class Validador {
     }
 
     /**
-     * Fijate que el VIN tenga 7 caracteres alfanumericos
+     * Fijate que el VIN tenga 17 caracteres alfanumericos
      *
      * @param vin VIN a revisar
      * @return el VIN en mayusculas y sin espacios
      * @throws DatosInvalidosException si el VIN no tiene el formato correcto
      */
     public static String validarVin(String vin) throws DatosInvalidosException {
+        // 17 caracteres: el formato real del VIN segun ISO 3779
         String normalizado = validarTexto(vin, "VIN").toUpperCase();
-        if (normalizado.length() != 7 || !normalizado.matches("[A-Z0-9]+")) {
-            throw new DatosInvalidosException("El VIN debe tener 7 caracteres alfanumericos.");
+        if (normalizado.length() != 17 || !normalizado.matches("[A-Z0-9]+")) {
+            throw new DatosInvalidosException("El VIN debe tener 17 caracteres alfanumericos.");
         }
         return normalizado;
     }
 
     /**
-     * Fijate que el anio tenga 4 digitos y este entre 1886 y 2026
+     * Fijate que el anio tenga 4 digitos y este entre 1886 y el anio que viene
      *
      * @param anio anio a revisar
      * @return el anio validado
@@ -54,7 +56,8 @@ public class Validador {
     public static Integer validarAnio(Integer anio) throws DatosInvalidosException {
         if (anio == null || anio.toString().length() != 4
                 || anio < ANIO_MINIMO || anio > ANIO_MAXIMO) {
-            throw new DatosInvalidosException("El anio debe estar entre 1886 y 2026.");
+            throw new DatosInvalidosException("El anio debe estar entre "
+                    + ANIO_MINIMO + " y " + ANIO_MAXIMO + ".");
         }
         return anio;
     }
@@ -86,16 +89,17 @@ public class Validador {
     }
 
     /**
-     * Fijate que el valor comercial sea un numero positivo
+     * Fijate que el valor comercial sea finito y positivo
      *
      * @param valorComercial precio a revisar
      * @return el valor validado
-     * @throws DatosInvalidosException si no es positivo
+     * @throws DatosInvalidosException si no es finito o positivo
      */
     public static Double validarValorComercial(Double valorComercial)
             throws DatosInvalidosException {
-        // Con > 0 tambien cae NaN, que con <= 0 se nos escaparia
-        if (valorComercial == null || !(valorComercial.doubleValue() > 0)) {
+        // Con > 0 cae NaN, pero Infinity pasa: lo cortamos aparte
+        if (valorComercial == null || Double.isInfinite(valorComercial)
+                || !(valorComercial.doubleValue() > 0)) {
             throw new DatosInvalidosException("El valor comercial debe ser un numero positivo.");
         }
         return valorComercial;
