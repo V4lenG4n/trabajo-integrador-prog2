@@ -189,7 +189,7 @@ Los duplicados, sin embargo, se controlan por VIN en `Concesionaria.existeVin()`
 - `int` aparece en valores de control que siempre existen: opción del menú, tipo de vehículo, constantes `ANIO_MINIMO` y `ANIO_MAXIMO`, y el resultado de `contar()`.
 - Java convierte automáticamente entre ellos con boxing y unboxing.
 
-Se usó `Double` y no `BigDecimal` porque el enunciado es de nivel básico y la validación `> 0` alcanza, incluso para descartar `NaN`.
+Se usó `Double` y no `BigDecimal` porque el enunciado es de nivel básico. Con `> 0` se descarta `NaN`; como `Infinity > 0` es verdadero, se agregó `Double.isInfinite()` para rechazar también los infinitos.
 
 ## 5. Reglas de negocio y validación
 
@@ -197,13 +197,15 @@ Las reglas están en `Validador.java` y se aplican desde `Concesionaria.validarD
 
 | Dato | Regla | Mensaje |
 |---|---|---|
-| VIN | 7 caracteres alfanuméricos, se normaliza a mayúsculas y es único | `El VIN debe tener 7 caracteres alfanumericos.` |
+| VIN | 17 caracteres alfanuméricos, se normaliza a mayúsculas y es único | `El VIN debe tener 17 caracteres alfanumericos.` |
 | VIN repetido | No puede haber dos vehículos con el mismo VIN | `Ya existe un vehiculo con ese VIN.` |
-| Año | 4 dígitos, entre 1886 y 2026, hardcodeado | `El anio debe estar entre 1886 y 2026.` |
+| Año | 4 dígitos, entre 1886 y el año siguiente al actual (`Year.now().getValue() + 1`) | `El anio debe estar entre 1886 y <tope>.` |
 | Kilometraje nuevo | Debe ser 0 | `Un vehiculo nuevo debe tener 0 km.` |
 | Kilometraje usado | Entero positivo | `Un vehiculo usado debe tener kilometros enteros positivos.` |
-| Valor comercial | Número positivo | `El valor comercial debe ser un numero positivo.` |
+| Valor comercial | Número finito y positivo: `> 0` descarta `NaN` y `Double.isInfinite()` descarta `Infinity` | `El valor comercial debe ser un numero positivo.` |
 | Texto | No puede estar vacío | `El <campo> no puede estar vacio.` |
+
+El VIN tiene 17 caracteres, que es el formato real definido por ISO 3779. El enunciado v4 no fija una longitud, pero se eligió el formato real para que el sistema sea fiel a un VIN de verdad. La validación está en `validarVin()` y `pedirVin()` la reutiliza, así que el reingreso muestra siempre el mismo mensaje.
 
 Cuando un dato falla en el data-entry, la consola muestra el mensaje y vuelve a pedir **solo ese dato**. Los datos ya cargados no se pierden.
 
@@ -344,7 +346,7 @@ Verificaciones ejecutadas sobre el código final:
 
 - compilación limpia con `javac -Xlint:all`;
 - alta de motocicleta usada, listado, salida y reapertura con persistencia efectiva;
-- alta de auto usado con VIN repetido, años `1060` y `2027`, precio `-5` y kilómetros `0`: todos rechazados con reingreso inmediato;
+- alta de auto usado con VIN repetido, años `1060` y `9999`, precios `-5` e `Infinity` y kilómetros `0`: todos rechazados con reingreso inmediato;
 - alta de camioneta nueva con kilometraje automático `0`;
 - persistencia comprobada después de cerrar y volver a abrir el programa.
 
