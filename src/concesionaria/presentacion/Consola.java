@@ -224,7 +224,7 @@ public class Consola {
     private String pedirVin() {
         while (true) {
             try {
-                String vin = Validador.validarVin(pedirTexto("VIN"));
+                String vin = Validador.validarVin(pedirTexto("VIN (17 caracteres)"));
                 if (!concesionaria.existeVin(vin)) {
                     return vin;
                 }
